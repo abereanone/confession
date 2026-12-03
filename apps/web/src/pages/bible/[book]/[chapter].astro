@@ -146,6 +146,21 @@ if (selectedBookCode && selectedChapter > 0 && chapterVerses.length > 0) {
     });
 }
 
+// Psalm 119 is an acrostic: each 8-verse stanza opens with the next Hebrew letter.
+// Display only; the BSB data carries no stanza headings.
+const psalm119Stanzas = [
+  ["א", "Aleph"], ["ב", "Beth"], ["ג", "Gimel"], ["ד", "Daleth"],
+  ["ה", "He"], ["ו", "Waw"], ["ז", "Zayin"], ["ח", "Heth"],
+  ["ט", "Teth"], ["י", "Yodh"], ["כ", "Kaph"], ["ל", "Lamedh"],
+  ["מ", "Mem"], ["נ", "Nun"], ["ס", "Samekh"], ["ע", "Ayin"],
+  ["פ", "Pe"], ["צ", "Tsadhe"], ["ק", "Qoph"], ["ר", "Resh"],
+  ["ש", "Shin"], ["ת", "Taw"],
+];
+const getStanzaHeading = (verseNumber: number) =>
+  selectedBookCode === "psa" && selectedChapter === 119 && verseNumber % 8 === 1
+    ? psalm119Stanzas[(verseNumber - 1) / 8]
+    : undefined;
+
 const bookCatalogJson = JSON.stringify(books);
 // Previous/Next already resolve across book boundaries, so handing these to the
 // recents list is what lets a run of chapters collapse to the last one reached.
@@ -383,9 +398,15 @@ const PLAYER_VERSION = "2026-11-09";
           const changes = (chapterChangesByVerse.get(verse.verse) ?? []).filter(
             (change) => !change.isDivineNameChange && change.type !== "plural_you"
           );
+          const stanza = getStanzaHeading(verse.verse);
           return (
             <>
             {verse.title ? <li class="psalm-title">{verse.title}</li> : null}
+            {stanza ? (
+              <li class="psalm-stanza">
+                <span lang="he" dir="rtl">{stanza[0]}</span> {stanza[1]}
+              </li>
+            ) : null}
             <li class:list={["verse-item", targetVerse === verse.verse && "is-target"]} id={`verse-${verse.verse}`}>
               <a
                 href={`#verse-${verse.verse}`}
@@ -2780,6 +2801,20 @@ const PLAYER_VERSION = "2026-11-09";
     padding: 0.1rem 0.45rem 0.35rem;
     font-style: italic;
     line-height: 1.3;
+  }
+
+  .psalm-stanza {
+    padding: 0.1rem 0.45rem 0.35rem;
+    font-style: italic;
+    line-height: 1.3;
+  }
+
+  .psalm-stanza:not(:first-child) {
+    margin-top: 0.7rem;
+  }
+
+  .psalm-stanza [lang="he"] {
+    font-style: normal;
   }
 
   .verse-item {
