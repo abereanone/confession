@@ -23,7 +23,7 @@ export const CHAPTER_AUDIO_READER = "Steve Hays";
 
 // Books recorded by Freely Given Books (books.freely.giving, the modified BSB this site shows),
 // served from its R2 bucket as <code>-<NNN>.mp3. Every other book stays on openbible.com.
-const FREELY_GIVEN_BOOKS = new Set(["psa"]);
+const FREELY_GIVEN_BOOKS = new Set(["psa", "jon"]);
 const FREELY_GIVEN_BASE = "https://files.books.freelygiv.ing/berean-standard-bible/audio/";
 export const FREELY_GIVEN_READER = "an AI voice (Freely Given Books)";
 
