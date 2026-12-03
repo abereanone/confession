@@ -21,6 +21,17 @@ const OPENBIBLE_BOOK_CODES = [
 
 export const CHAPTER_AUDIO_READER = "Steve Hays";
 
+// Books recorded by Freely Given Books (books.freely.giving, the modified BSB this site shows),
+// served from its R2 bucket as <code>-<NNN>.mp3. Every other book stays on openbible.com.
+const FREELY_GIVEN_BOOKS = new Set(["psa"]);
+const FREELY_GIVEN_BASE = "https://files.books.freelygiv.ing/berean-standard-bible/audio/";
+export const FREELY_GIVEN_READER = "an AI voice (Freely Given Books)";
+
+/** Who reads a chapter's audio, for the credit line. */
+export function getChapterAudioReader(bookCode: string): string {
+  return FREELY_GIVEN_BOOKS.has(String(bookCode ?? "").trim().toLowerCase()) ? FREELY_GIVEN_READER : CHAPTER_AUDIO_READER;
+}
+
 /**
  * Build the public MP3 URL for a chapter's narrated audio, or null when the
  * book code is unknown.
@@ -31,12 +42,16 @@ export function getChapterAudioUrl(bookCode: string, chapter: number): string | 
     return null;
   }
 
+  const chapterPart = String(chapter).padStart(3, "0");
+  if (FREELY_GIVEN_BOOKS.has(book.code)) {
+    return `${FREELY_GIVEN_BASE}${book.code}-${chapterPart}.mp3`;
+  }
+
   const openBibleCode = OPENBIBLE_BOOK_CODES[book.order];
   if (!openBibleCode) {
     return null;
   }
 
   const ord = String(book.order + 1).padStart(2, "0");
-  const chapterPart = String(chapter).padStart(3, "0");
   return `https://openbible.com/audio/hays/BSB_${ord}_${openBibleCode}_${chapterPart}_H.mp3`;
 }

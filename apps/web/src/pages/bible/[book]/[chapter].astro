@@ -10,7 +10,7 @@ import {
 import { listScriptures } from "../../../lib/scriptures";
 import { buildChapterVerseScriptureMap } from "../../../lib/scriptureRanges";
 import { listBsbChanges } from "../../../lib/bible/bsbChanges";
-import { getChapterAudioUrl, CHAPTER_AUDIO_READER } from "../../../lib/bible/audio";
+import { getChapterAudioUrl, getChapterAudioReader } from "../../../lib/bible/audio";
 
 export async function getStaticPaths() {
   const books = await listBibleBooks();
@@ -325,7 +325,7 @@ const PLAYER_VERSION = "2026-11-09";
         <a class="chapter-audio-link" href={chapterAudioUrl} target="_blank" rel="noopener" data-audio-mp3>
           Open MP3
         </a>
-        <span class="chapter-audio-credit">Read by {CHAPTER_AUDIO_READER} · BSB</span>
+        <span class="chapter-audio-credit" data-audio-credit>Read by {getChapterAudioReader(selectedBookCode)} · BSB</span>
         <span class="chapter-audio-pills">
           <button type="button" class="chapter-audio-mode" data-audio-continue-pill aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h12" /><path d="M13 7l5 5-5 5" /></svg>
@@ -683,7 +683,7 @@ const PLAYER_VERSION = "2026-11-09";
     //    navigating would fall silent. Coming back offers "Go to <chapter>".
     // Where the browser won't start audio on arrival (iPhone wants a tap on each
     // page), a "Keep listening" button appears instead.
-    import { getChapterAudioUrl } from "../../../lib/bible/audio";
+    import { getChapterAudioUrl, getChapterAudioReader } from "../../../lib/bible/audio";
 
     type Player = HTMLElement & { play(from?: number): Promise<boolean>; load(src: string): void; currentTime: number };
     type Book = { code: string; name: string; chapterCount: number };
@@ -825,6 +825,8 @@ const PLAYER_VERSION = "2026-11-09";
         void player.play();
         if (label) label.textContent = `Listening to ${next.book.name} ${next.chapter}`;
         if (mp3) mp3.href = src;
+        const credit = document.querySelector("[data-audio-credit]");
+        if (credit) credit.textContent = `Read by ${getChapterAudioReader(next.book.code)} · BSB`;
       });
 
       // Back on the page after the audio moved on in the background.
