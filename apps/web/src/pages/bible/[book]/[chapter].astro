@@ -2630,9 +2630,11 @@ const PLAYER_VERSION = "2026-11-09";
     gap: 0.5rem 0.75rem;
     margin-top: 0.7rem;
     padding: 0.65rem 0.75rem;
-    border: 1px solid var(--surface-border);
+    /* Tinted with the link green so the player stands out from the page in both themes. */
+    --audio-bg: color-mix(in srgb, var(--color-link) 24%, var(--color-bg));
+    border: 1px solid color-mix(in srgb, var(--color-link) 45%, transparent);
     border-radius: 10px;
-    background: var(--surface-bg-muted);
+    background: var(--audio-bg);
   }
 
   /* Keep the chapter audio in view (below the site header) once it has started, and
@@ -2642,7 +2644,7 @@ const PLAYER_VERSION = "2026-11-09";
     position: sticky;
     top: var(--reader-header-offset, 5.25rem);
     z-index: 20;
-    background: linear-gradient(var(--surface-bg-muted), var(--surface-bg-muted)), var(--color-bg);
+    background: var(--audio-bg);
     box-shadow: 0 6px 10px -6px rgba(0, 0, 0, 0.3);
   }
 
@@ -2654,7 +2656,7 @@ const PLAYER_VERSION = "2026-11-09";
     flex: 1 1 18rem;
     min-width: 14rem;
     --sp-accent: var(--color-link);
-    --sp-track: var(--surface-border);
+    --sp-track: color-mix(in srgb, var(--color-link) 35%, transparent);
     --sp-muted: var(--color-muted);
     --sp-fg: var(--color-text);
   }
@@ -3547,8 +3549,7 @@ const PLAYER_VERSION = "2026-11-09";
       gap: 0.4rem 0.5rem;
       padding: 0.5rem 0.6rem;
       border-radius: 14px;
-      border-color: var(--surface-border-strong);
-      background: linear-gradient(var(--card-bg), var(--card-bg)), var(--color-bg);
+      background: var(--audio-bg);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
     }
 
