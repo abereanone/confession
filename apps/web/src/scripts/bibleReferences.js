@@ -101,6 +101,22 @@ function getTooltipText(reference, verse) {
   return `${reference} - ${verse.text} (${formatVersionLabel(verse.version)})`;
 }
 
+// A link under the verse to read it in context in the Bible reader.
+function appendReaderLink(tooltip, reference) {
+  const match = normalizeLookupKey(reference).match(/^([1-3]?[a-z]{2,3})\s+(\d+)(?::(\d+))?/);
+  if (!match) {
+    return;
+  }
+  const link = document.createElement("a");
+  link.className = "bible-tooltip-link";
+  link.href = `/bible/${match[1]}/${match[2]}${match[3] ? `#verse-${match[3]}` : ""}`;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "Read in the Bible reader ↗";
+  link.style.cssText = "display:block;margin-top:.4em;font-size:.85em";
+  tooltip.append(link);
+}
+
 function ensureTooltip(element) {
   if (element.__tooltipElement) {
     const tooltip = element.__tooltipElement;
@@ -124,7 +140,11 @@ function ensureTooltip(element) {
     tooltip.append(chapterLinkElement);
   } else {
     setVerseText(tooltip, getTooltipText(reference, verse));
+    appendReaderLink(tooltip, reference);
   }
+  // Leaving the reference waits a moment (see enhanceElement), so the mouse can reach the link.
+  tooltip.addEventListener("mouseenter", () => clearTimeout(element.__tooltipHideTimer));
+  tooltip.addEventListener("mouseleave", () => element.__tooltipLeave?.());
   document.body.appendChild(tooltip);
 
   element.__tooltipElement = tooltip;
@@ -192,14 +212,19 @@ function enhanceElement(element) {
   }
 
   const handleEnter = () => {
+    clearTimeout(element.__tooltipHideTimer);
     element.__tooltipActive = true;
     ensureTooltip(element);
   };
 
   const handleLeave = () => {
-    element.__tooltipActive = false;
-    hideTooltip(element);
+    clearTimeout(element.__tooltipHideTimer);
+    element.__tooltipHideTimer = setTimeout(() => {
+      element.__tooltipActive = false;
+      hideTooltip(element);
+    }, 250);
   };
+  element.__tooltipLeave = handleLeave;
 
   element.addEventListener("mouseenter", handleEnter);
   element.addEventListener("focus", handleEnter);
