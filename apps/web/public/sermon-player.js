@@ -5,7 +5,7 @@
  * real <audio> element for accessibility / media-key support, and adds the bits
  * the native controls don't reliably give you across browsers:
  *   - an always-visible playback-speed button (0.75×–2×), remembered per visitor
- *   - skip back / forward 15s
+ *   - skip back / forward 10s (labelled buttons, as on books.freely.giving)
  *   - a keyboard-accessible scrub bar (<input type="range">)
  *   - a download button
  *
@@ -27,7 +27,7 @@
 
   const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75];
   const RATE_KEY = "sermon-player:rate";
-  const SKIP = 15;
+  const SKIP = 10;
 
   const fmtTime = (sec) => {
     if (!isFinite(sec) || sec < 0) sec = 0;
@@ -41,8 +41,6 @@
   const ICONS = {
     play: '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7L0 14V0z"/></svg>',
     pause: '<svg viewBox="0 0 12 14" aria-hidden="true"><rect x="0" width="4" height="14"/><rect x="8" width="4" height="14"/></svg>',
-    back: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 7L6 12l5 5"/><path d="M18 7l-5 5 5 5"/></svg>',
-    fwd: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7l5 5-5 5"/><path d="M6 7l5 5-5 5"/></svg>',
     dl: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 11L3.5 6.5h3V0h3v6.5h3L8 11z"/><rect x="1" y="13" width="14" height="2"/></svg>',
   };
 
@@ -79,15 +77,11 @@
     .play[data-playing="1"] svg { margin-left: 0; }
     .play:hover, .play[data-playing="1"] { background: var(--sp-accent); color: #fff; }
     .skip {
-      width: 2rem; height: 2rem; flex: 0 0 auto; color: var(--sp-muted);
-      position: relative;
+      flex: 0 0 auto; height: 2rem; padding: 0 .55rem; color: var(--sp-muted);
+      border: 1px solid var(--sp-track); border-radius: 6px;
+      font: 600 .8rem/1 inherit; font-variant-numeric: tabular-nums; white-space: nowrap;
     }
-    .skip svg { width: 22px; height: 22px; }
-    .skip::after {
-      content: "15"; position: absolute; font-size: .52rem; font-weight: 700;
-      letter-spacing: .02em; top: 50%; left: 50%; transform: translate(-50%, -45%);
-    }
-    .skip:hover { color: var(--sp-accent); }
+    .skip:hover { color: var(--sp-accent); border-color: var(--sp-accent); }
     .mid { flex: 1 1 200px; min-width: 140px; display: flex; flex-direction: column; gap: .3rem; }
     .seek {
       -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
@@ -149,8 +143,8 @@
         "<style>" + CSS + "</style>" +
         '<div class="card">' +
           '<button class="play" type="button" aria-label="Play">' + ICONS.play + "</button>" +
-          '<button class="skip back" type="button" aria-label="Back 15 seconds">' + ICONS.back + "</button>" +
-          '<button class="skip fwd" type="button" aria-label="Forward 15 seconds">' + ICONS.fwd + "</button>" +
+          '<button class="skip back" type="button" aria-label="Back ' + SKIP + ' seconds">−' + SKIP + 's</button>' +
+          '<button class="skip fwd" type="button" aria-label="Forward ' + SKIP + ' seconds">+' + SKIP + 's</button>' +
           '<div class="mid">' +
             '<input class="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek" />' +
             '<div class="time"><span class="cur">0:00</span><span class="dur">--:--</span></div>' +
