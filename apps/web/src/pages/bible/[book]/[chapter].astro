@@ -682,7 +682,9 @@ const PLAYER_VERSION = "2026-12-06";
         showMode();
       });
       [boxContinue, boxBook, boxChapter].forEach((box) => box?.addEventListener("change", showMode));
-      // The continuous-play script restores the saved boxes after this one runs.
+      // The continuous-play script restores the saved boxes after this one runs, without change
+      // events, then says so: show the restored state, not the default.
+      document.addEventListener("bible-audio:restored", showMode);
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", showMode, { once: true });
       } else {
@@ -826,6 +828,7 @@ const PLAYER_VERSION = "2026-12-06";
           log(`repeat chapter ${repeatChapter.checked ? "ticked" : "unticked"}`);
         });
       }
+      document.dispatchEvent(new Event("bible-audio:restored"));   // the pills show the saved state
       log(`open ${pageBook.name} ${pageChapter}, ${document.visibilityState}, box ${toggle?.checked ? "ticked" : "off"}`);
 
       player.addEventListener("ended", () => {
