@@ -203,6 +203,16 @@
         this.toggleAttribute("started", true);
       });
       audio.addEventListener("pause", () => this.toggleAttribute("playing", false));
+      // Keep the screen on while it plays, so an iPad doesn't dim during read-along (2026-12-06).
+      // The browser drops the lock when the tab is hidden; it is asked for again on return if still playing.
+      let wake = null;
+      const holdScreen = async () => {
+        if (!("wakeLock" in navigator) || wake || audio.paused) return;
+        try { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } catch {}
+      };
+      audio.addEventListener("play", holdScreen);
+      audio.addEventListener("pause", () => { if (wake) { wake.release(); wake = null; } });
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") holdScreen(); });
       // Public hooks so host pages can stop, start or swap playback.
       this._pause = () => { audio.pause(); setPlaying(false); };
       this._play = (from) => {
