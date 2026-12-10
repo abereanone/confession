@@ -25,6 +25,6 @@
     "ios": "npm --workspace @confessions-hub/mobile run ios"
   },
   "devDependencies": {
-    "js-yaml": "^4.3.2"
+    "js-yaml": "^4.3.3"
   }
 }

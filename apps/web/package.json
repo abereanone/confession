@@ -10,7 +10,7 @@
     "gen:logo": "node scripts/gen-logo.cjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.4.0"
   }
 }
