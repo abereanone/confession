@@ -10,9 +10,9 @@
     "web": "expo start --web"
   },
   "dependencies": {
-    "expo": "latest",
-    "react": "latest",
-    "react-native": "latest"
+    "expo": "~55.0.32",
+    "react": "19.2.0",
+    "react-native": "0.83.10"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
