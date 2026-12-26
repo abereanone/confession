@@ -9,6 +9,7 @@
     "dev": "npm run dev:web",
     "build": "npm run build:web",
     "sync:confessions": "node ./scripts/sync-shared-data.mjs",
+    "sync:audio": "node ./scripts/sync-audio-hashes.mjs",
     "data:prepare-bsb": "node ./shared/data/scripts/prepare-bsb.mjs",
     "data:fix-bsb-text": "node ./shared/data/scripts/fixBSBdotTEXT.mjs",
     "data:find-gaps": "cd shared/data && node ./scripts/findGaps.mjs",

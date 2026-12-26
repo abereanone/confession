@@ -1,4 +1,5 @@
 import { BOOKS_BY_CODE } from "./books";
+import audioHashes from "./audioHashes.json";
 
 // openbible.com hosts the Berean Standard Bible (BSB) chapter audio used here.
 // The file naming scheme matches biblepod.app's RSS generator:
@@ -25,6 +26,8 @@ export const CHAPTER_AUDIO_READER = "Steve Hays";
 // served from its R2 bucket as <code>-<NNN>.mp3. Every other book stays on openbible.com.
 const FREELY_GIVEN_BOOKS = new Set(["psa", "lam", "hos", "jol", "amo", "oba", "jon", "mic", "nah", "hab", "zep", "hag", "mal", "heb", "jas", "jud"]);
 const FREELY_GIVEN_BASE = "https://files.books.freelygiv.ing/berean-standard-bible/audio/";
+// Each file's content hash, so a re-recorded chapter gets a new link (npm run sync:audio).
+const AUDIO_HASHES: Record<string, (string | null)[]> = audioHashes;
 export const FREELY_GIVEN_READER = "an AI voice (Freely Given Books)";
 
 /** Who reads a chapter's audio, for the credit line. */
@@ -44,7 +47,9 @@ export function getChapterAudioUrl(bookCode: string, chapter: number): string | 
 
   const chapterPart = String(chapter).padStart(3, "0");
   if (FREELY_GIVEN_BOOKS.has(book.code)) {
-    return `${FREELY_GIVEN_BASE}${book.code}-${chapterPart}.mp3`;
+    const file = `${book.code}-${chapterPart}.mp3`;
+    const hash = AUDIO_HASHES[book.code]?.[chapter - 1];
+    return `${FREELY_GIVEN_BASE}${file}${hash ? `?v=${hash}` : ""}`;
   }
 
   const openBibleCode = OPENBIBLE_BOOK_CODES[book.order];
