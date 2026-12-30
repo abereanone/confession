@@ -1,6 +1,6 @@
 // Copies each Freely Given Books Bible chapter's content hash into the app, so a re-recorded
 // chapter gets a new link (?v=) and no phone keeps playing its saved copy of the old one.
-// Run by audiobooks/bible_add.py in books-freelygiv-ing after an upload; commit the result.
+// Run by audiobooks/bible_add.py in books-freelygiv-ing ; with --upload it also commits and pushes the result.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const from = new URL("../../books-freelygiv-ing/data/src/books/berean-standard-bible/audio.json", import.meta.url);

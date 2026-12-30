@@ -22,18 +22,18 @@ const OPENBIBLE_BOOK_CODES = [
 
 export const CHAPTER_AUDIO_READER = "Steve Hays";
 
-// Books recorded by Freely Given Books (books.freely.giving, the modified BSB this site shows),
-// served from its R2 bucket as <code>-<NNN>.mp3. Every other book, and any
-// chapter not recorded yet (Ezekiel is partly done), stays on openbible.com.
-const FREELY_GIVEN_BOOKS = new Set(["rut", "est", "psa", "pro", "ecc", "lam", "ezk", "hos", "jol", "amo", "oba", "jon", "mic", "nah", "hab", "zep", "hag", "zec", "mal", "heb", "jas", "jud"]);
+// Chapters recorded by Freely Given Books (books.freely.giving, the modified BSB this site shows),
+// served from its R2 bucket as <code>-<NNN>.mp3. A chapter is recorded when audioHashes.json has it;
+// every other one stays on openbible.com.
 const FREELY_GIVEN_BASE = "https://files.books.freelygiv.ing/berean-standard-bible/audio/";
-// Each file's content hash, so a re-recorded chapter gets a new link (npm run sync:audio).
+// Each file's content hash, so a re-recorded chapter gets a new link. bible_add.py --upload in
+// books-freelygiv-ing updates and pushes it.
 const AUDIO_HASHES: Record<string, (string | null)[]> = audioHashes;
 export const FREELY_GIVEN_READER = "an AI voice (Freely Given Books)";
 
 /** The recording's hash when Freely Given Books has recorded this chapter. */
 function freelyGivenHash(bookCode: string, chapter: number): string | null {
-  return FREELY_GIVEN_BOOKS.has(bookCode) ? AUDIO_HASHES[bookCode]?.[chapter - 1] ?? null : null;
+  return AUDIO_HASHES[bookCode]?.[chapter - 1] ?? null;
 }
 
 /** Who reads a chapter's audio, for the credit line. */
