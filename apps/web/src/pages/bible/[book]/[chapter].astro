@@ -340,7 +340,7 @@ const PLAYER_VERSION = "2026-12-06b";
         <a class="chapter-audio-link" href={chapterAudioUrl} target="_blank" rel="noopener" data-audio-mp3>
           Open MP3
         </a>
-        <span class="chapter-audio-credit" data-audio-credit>Read by {getChapterAudioReader(selectedBookCode)} · BSB</span>
+        <span class="chapter-audio-credit" data-audio-credit>Read by {getChapterAudioReader(selectedBookCode, selectedChapter)} · BSB</span>
         <span class="chapter-audio-pills">
           <button type="button" class="chapter-audio-mode" data-audio-continue-pill aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h12" /><path d="M13 7l5 5-5 5" /></svg>
@@ -850,7 +850,7 @@ const PLAYER_VERSION = "2026-12-06b";
         if (label) label.textContent = `Listening to ${next.book.name} ${next.chapter}`;
         if (mp3) mp3.href = src;
         const credit = document.querySelector("[data-audio-credit]");
-        if (credit) credit.textContent = `Read by ${getChapterAudioReader(next.book.code)} · BSB`;
+        if (credit) credit.textContent = `Read by ${getChapterAudioReader(next.book.code, next.chapter)} · BSB`;
       });
 
       // Back on the page after the audio moved on in the background.

@@ -23,16 +23,22 @@ const OPENBIBLE_BOOK_CODES = [
 export const CHAPTER_AUDIO_READER = "Steve Hays";
 
 // Books recorded by Freely Given Books (books.freely.giving, the modified BSB this site shows),
-// served from its R2 bucket as <code>-<NNN>.mp3. Every other book stays on openbible.com.
-const FREELY_GIVEN_BOOKS = new Set(["psa", "lam", "hos", "jol", "amo", "oba", "jon", "mic", "nah", "hab", "zep", "hag", "mal", "heb", "jas", "jud"]);
+// served from its R2 bucket as <code>-<NNN>.mp3. Every other book, and any
+// chapter not recorded yet (Ezekiel is partly done), stays on openbible.com.
+const FREELY_GIVEN_BOOKS = new Set(["rut", "est", "psa", "pro", "ecc", "lam", "ezk", "hos", "jol", "amo", "oba", "jon", "mic", "nah", "hab", "zep", "hag", "zec", "mal", "heb", "jas", "jud"]);
 const FREELY_GIVEN_BASE = "https://files.books.freelygiv.ing/berean-standard-bible/audio/";
 // Each file's content hash, so a re-recorded chapter gets a new link (npm run sync:audio).
 const AUDIO_HASHES: Record<string, (string | null)[]> = audioHashes;
 export const FREELY_GIVEN_READER = "an AI voice (Freely Given Books)";
 
+/** The recording's hash when Freely Given Books has recorded this chapter. */
+function freelyGivenHash(bookCode: string, chapter: number): string | null {
+  return FREELY_GIVEN_BOOKS.has(bookCode) ? AUDIO_HASHES[bookCode]?.[chapter - 1] ?? null : null;
+}
+
 /** Who reads a chapter's audio, for the credit line. */
-export function getChapterAudioReader(bookCode: string): string {
-  return FREELY_GIVEN_BOOKS.has(String(bookCode ?? "").trim().toLowerCase()) ? FREELY_GIVEN_READER : CHAPTER_AUDIO_READER;
+export function getChapterAudioReader(bookCode: string, chapter: number): string {
+  return freelyGivenHash(String(bookCode ?? "").trim().toLowerCase(), chapter) ? FREELY_GIVEN_READER : CHAPTER_AUDIO_READER;
 }
 
 /**
@@ -46,10 +52,9 @@ export function getChapterAudioUrl(bookCode: string, chapter: number): string | 
   }
 
   const chapterPart = String(chapter).padStart(3, "0");
-  if (FREELY_GIVEN_BOOKS.has(book.code)) {
-    const file = `${book.code}-${chapterPart}.mp3`;
-    const hash = AUDIO_HASHES[book.code]?.[chapter - 1];
-    return `${FREELY_GIVEN_BASE}${file}${hash ? `?v=${hash}` : ""}`;
+  const hash = freelyGivenHash(book.code, chapter);
+  if (hash) {
+    return `${FREELY_GIVEN_BASE}${book.code}-${chapterPart}.mp3?v=${hash}`;
   }
 
   const openBibleCode = OPENBIBLE_BOOK_CODES[book.order];
