@@ -179,7 +179,7 @@ const chapterAudioUrl =
 const PLAYER_VERSION = "2026-12-06b";
 ---
 
-<Main title="Bible Reader">
+<Main title={selectedBookName ? `${selectedBookName.replace("Psalms", "Psalm")} ${selectedChapter} · Bible Reader` : "Bible Reader"}>
   <h1 class="bible-title">{provider}</h1>
 
   <a class="resume-bar" data-resume-bar href="/bible" hidden>
